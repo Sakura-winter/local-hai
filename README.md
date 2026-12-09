@@ -245,11 +245,35 @@ App available at **http://localhost:5173**
 
 ## DevOps
 
-The repository includes infrastructure-as-code examples for demonstrating how Local Hai could be deployed and monitored. These files are templates only; no cloud infrastructure is currently deployed.
+The cloud infrastructure previously deployed for this project has been deleted. This repository keeps the infrastructure-as-code examples to demonstrate how Local Hai can be provisioned and configured; no live deployment is maintained.
 
 - **Terraform** provisions an AWS VPC, public subnet, security groups, and EC2 instances for the app, database, and monitoring servers.
 - **Ansible** configures Nginx, PostgreSQL, Nagios, and NRPE on those hosts.
 - **Puppet** includes a small example base module for package and MOTD management.
+
+### How the DevOps components fit together
+
+```mermaid
+flowchart TD
+    Dev[Developer] --> TF[Terraform]
+    TF --> AWS[AWS VPC, subnet, security groups]
+    AWS --> App[App EC2<br/>Nginx]
+    AWS --> DB[Database EC2<br/>PostgreSQL]
+    AWS --> Monitor[Monitoring EC2<br/>Nagios]
+    AWS --> Addresses[Provisioned host addresses]
+    Addresses -->|copy into| Inventory[Ansible inventory<br/>host addresses and SSH access]
+    Inventory --> Ansible[Ansible playbooks and roles]
+    Ansible -->|SSH configuration| App
+    Ansible -->|SSH configuration| DB
+    Ansible -->|SSH configuration| Monitor
+    Ansible -->|Install NRPE agent| App
+    Ansible -->|Install NRPE agent| DB
+    Monitor -->|NRPE checks| App
+    Monitor -->|NRPE checks| DB
+    Puppet[Puppet base module<br/>optional host baseline] -.-> App
+    Puppet -.-> DB
+    Puppet -.-> Monitor
+```
 
 ### Provisioning and configuration
 
