@@ -70,6 +70,52 @@ Think of it as a **Shopify for your local street** — shop owners control their
 
 ---
 
+## DevOps
+
+The cloud infrastructure previously deployed for this project has been deleted. This repository keeps the infrastructure-as-code examples to demonstrate how Local Hai can be provisioned and configured; no live deployment is maintained.
+
+- **Terraform** provisions an AWS VPC, public subnet, security groups, and EC2 instances for the app, database, and monitoring servers.
+- **Ansible** configures Nginx, PostgreSQL, Nagios, and NRPE on those hosts.
+- **Puppet** includes a small example base module for package and MOTD management.
+
+### How the DevOps components fit together
+
+```mermaid
+flowchart TD
+    Dev[Developer] --> TF[Terraform]
+    TF --> AWS[AWS VPC, subnet, security groups]
+    AWS --> App[App EC2<br/>Nginx]
+    AWS --> DB[Database EC2<br/>PostgreSQL]
+    AWS --> Monitor[Monitoring EC2<br/>Nagios]
+    AWS --> Addresses[Provisioned host addresses]
+    Addresses -->|copy into| Inventory[Ansible inventory<br/>host addresses and SSH access]
+    Inventory --> Ansible[Ansible playbooks and roles]
+    Ansible -->|SSH configuration| App
+    Ansible -->|SSH configuration| DB
+    Ansible -->|SSH configuration| Monitor
+    Ansible -->|Install NRPE agent| App
+    Ansible -->|Install NRPE agent| DB
+    Monitor -->|NRPE checks| App
+    Monitor -->|NRPE checks| DB
+    Puppet[Puppet base module<br/>optional host baseline] -.-> App
+    Puppet -.-> DB
+    Puppet -.-> Monitor
+```
+
+### Provisioning and configuration
+
+Requirements: Terraform 1.5+, AWS CLI credentials configured locally, Ansible, and an SSH key pair.
+
+1. Review the Terraform variables and set `admin_ip` to your own public IP in CIDR notation. The default SSH public-key path is `~/.ssh/local-hai.pub`.
+2. From `terraform/`, run `terraform init`, `terraform validate`, and `terraform plan -var="admin_ip=YOUR_IP/32"`.
+3. If you choose to provision the sample, run `terraform apply` only after reviewing the plan. **Applying creates AWS resources that may incur charges.** Terraform uses local state by default; state, variable files, and provider downloads are excluded from Git.
+4. Update `ansible/inventory/hosts.ini` with the addresses of your own hosts and the correct SSH private-key path. The checked-in `203.0.113.x` addresses are documentation-only placeholders.
+5. From `ansible/`, run the relevant playbooks, for example `ansible-playbook playbooks/setup_db.yml`, `ansible-playbook playbooks/configure_app.yml`, and `ansible-playbook playbooks/setup_nagios.yml`.
+
+Do not commit cloud credentials, private keys, `.env` files, Terraform state, or inventories containing real host addresses.
+
+---
+
 ## 📁 Project Structure
 
 ```
@@ -240,52 +286,6 @@ App available at **http://localhost:5173**
 - **Insufficient stock** → `422` error, entire order rolled back
 - **Price snapshot** — `order_items.unit_price` is frozen at purchase time
 - **Order lifecycle:** `placed` → `accepted` → `delivered` (or `cancelled`)
-
----
-
-## DevOps
-
-The cloud infrastructure previously deployed for this project has been deleted. This repository keeps the infrastructure-as-code examples to demonstrate how Local Hai can be provisioned and configured; no live deployment is maintained.
-
-- **Terraform** provisions an AWS VPC, public subnet, security groups, and EC2 instances for the app, database, and monitoring servers.
-- **Ansible** configures Nginx, PostgreSQL, Nagios, and NRPE on those hosts.
-- **Puppet** includes a small example base module for package and MOTD management.
-
-### How the DevOps components fit together
-
-```mermaid
-flowchart TD
-    Dev[Developer] --> TF[Terraform]
-    TF --> AWS[AWS VPC, subnet, security groups]
-    AWS --> App[App EC2<br/>Nginx]
-    AWS --> DB[Database EC2<br/>PostgreSQL]
-    AWS --> Monitor[Monitoring EC2<br/>Nagios]
-    AWS --> Addresses[Provisioned host addresses]
-    Addresses -->|copy into| Inventory[Ansible inventory<br/>host addresses and SSH access]
-    Inventory --> Ansible[Ansible playbooks and roles]
-    Ansible -->|SSH configuration| App
-    Ansible -->|SSH configuration| DB
-    Ansible -->|SSH configuration| Monitor
-    Ansible -->|Install NRPE agent| App
-    Ansible -->|Install NRPE agent| DB
-    Monitor -->|NRPE checks| App
-    Monitor -->|NRPE checks| DB
-    Puppet[Puppet base module<br/>optional host baseline] -.-> App
-    Puppet -.-> DB
-    Puppet -.-> Monitor
-```
-
-### Provisioning and configuration
-
-Requirements: Terraform 1.5+, AWS CLI credentials configured locally, Ansible, and an SSH key pair.
-
-1. Review the Terraform variables and set `admin_ip` to your own public IP in CIDR notation. The default SSH public-key path is `~/.ssh/local-hai.pub`.
-2. From `terraform/`, run `terraform init`, `terraform validate`, and `terraform plan -var="admin_ip=YOUR_IP/32"`.
-3. If you choose to provision the sample, run `terraform apply` only after reviewing the plan. **Applying creates AWS resources that may incur charges.** Terraform uses local state by default; state, variable files, and provider downloads are excluded from Git.
-4. Update `ansible/inventory/hosts.ini` with the addresses of your own hosts and the correct SSH private-key path. The checked-in `203.0.113.x` addresses are documentation-only placeholders.
-5. From `ansible/`, run the relevant playbooks, for example `ansible-playbook playbooks/setup_db.yml`, `ansible-playbook playbooks/configure_app.yml`, and `ansible-playbook playbooks/setup_nagios.yml`.
-
-Do not commit cloud credentials, private keys, `.env` files, Terraform state, or inventories containing real host addresses.
 
 ---
 
