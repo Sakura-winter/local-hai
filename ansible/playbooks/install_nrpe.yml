@@ -1,0 +1,19 @@
+---
+- name: Install NRPE agents
+  hosts: app:db
+  become: yes
+
+  tasks:
+    - name: Install NRPE and monitoring plugins
+      ansible.builtin.apt:
+        update_cache: yes
+        name:
+          - nagios-nrpe-server
+          - monitoring-plugins
+        state: present
+
+    - name: Start NRPE service
+      ansible.builtin.service:
+        name: nagios-nrpe-server
+        state: started
+        enabled: yes

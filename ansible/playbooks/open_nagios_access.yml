@@ -1,0 +1,21 @@
+---
+- name: Temporarily allow public Nagios dashboard access
+  hosts: monitor
+  become: yes
+
+  tasks:
+    - name: Allow access to Nagios dashboard
+      ansible.builtin.replace:
+        path: /etc/apache2/conf-available/nagios4-cgi.conf
+        regexp: 'Require ip.*'
+        replace: 'Require all granted'
+
+    - name: Validate Apache configuration
+      ansible.builtin.command:
+        cmd: apache2ctl configtest
+      changed_when: false
+
+    - name: Restart Apache
+      ansible.builtin.service:
+        name: apache2
+        state: restarted

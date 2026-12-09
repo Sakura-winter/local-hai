@@ -1,0 +1,16 @@
+---
+- name: Configure working Ubuntu mirror
+  hosts: monitor
+  become: yes
+
+  tasks:
+    - name: Set DigitalOcean Ubuntu mirror
+      ansible.builtin.replace:
+        path: /etc/apt/sources.list
+        regexp: 'http://[^ ]+/ubuntu'
+        replace: 'http://mirrors.digitalocean.com/ubuntu'
+
+    - name: Update package cache
+      ansible.builtin.apt:
+        update_cache: yes
+        cache_valid_time: 0

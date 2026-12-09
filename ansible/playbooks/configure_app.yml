@@ -1,0 +1,7 @@
+---
+- name: Configure App Server
+  hosts: app
+  become: yes
+
+  roles:
+    - nginx

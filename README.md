@@ -9,9 +9,9 @@ Think of it as a **Shopify for your local street** — shop owners control their
 
 ---
 
-## ✨ Features (MVP)
+## Features (MVP)
 
-### 🛒 Customer
+### Customer
 - Browse nearby shops in a clean grid layout
 - Search products across all shops
 - View a shop's full product catalogue
@@ -19,20 +19,20 @@ Think of it as a **Shopify for your local street** — shop owners control their
 - Place orders (**"Swing it over!"**) with order confirmation (**"Order caught in the web!"**)
 - View order history with live status tracking
 
-### 🏪 Shop Owner
+### Shop Owner
 - Register a shop and manage its details
 - **Inventory management** — add, edit, delete, and toggle product visibility
 - **Dashboard** (**"Your Daily Bugle"**) — daily order count, revenue stats, pending orders
 - **Order management** — accept, deliver, or cancel incoming orders
 
-### 🔐 Auth
+### Auth
 - JWT-based authentication with role selection (customer / shop_owner)
 - Protected routes by role
 - bcrypt password hashing
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 ```
 ┌─────────────────────────────────┐
@@ -56,7 +56,7 @@ Think of it as a **Shopify for your local street** — shop owners control their
 
 ---
 
-## 🛠️ Tech Stack
+## Tech Stack
 
 | Layer | Technology |
 |-------|-----------|
@@ -109,7 +109,7 @@ localhai/
 
 ---
 
-## 🚀 Getting Started
+## Getting Started
 
 ### Prerequisites
 
@@ -243,9 +243,31 @@ App available at **http://localhost:5173**
 
 ---
 
+## DevOps
+
+The repository includes infrastructure-as-code examples for demonstrating how Local Hai could be deployed and monitored. These files are templates only; no cloud infrastructure is currently deployed.
+
+- **Terraform** provisions an AWS VPC, public subnet, security groups, and EC2 instances for the app, database, and monitoring servers.
+- **Ansible** configures Nginx, PostgreSQL, Nagios, and NRPE on those hosts.
+- **Puppet** includes a small example base module for package and MOTD management.
+
+### Provisioning and configuration
+
+Requirements: Terraform 1.5+, AWS CLI credentials configured locally, Ansible, and an SSH key pair.
+
+1. Review the Terraform variables and set `admin_ip` to your own public IP in CIDR notation. The default SSH public-key path is `~/.ssh/local-hai.pub`.
+2. From `terraform/`, run `terraform init`, `terraform validate`, and `terraform plan -var="admin_ip=YOUR_IP/32"`.
+3. If you choose to provision the sample, run `terraform apply` only after reviewing the plan. **Applying creates AWS resources that may incur charges.** Terraform uses local state by default; state, variable files, and provider downloads are excluded from Git.
+4. Update `ansible/inventory/hosts.ini` with the addresses of your own hosts and the correct SSH private-key path. The checked-in `203.0.113.x` addresses are documentation-only placeholders.
+5. From `ansible/`, run the relevant playbooks, for example `ansible-playbook playbooks/setup_db.yml`, `ansible-playbook playbooks/configure_app.yml`, and `ansible-playbook playbooks/setup_nagios.yml`.
+
+Do not commit cloud credentials, private keys, `.env` files, Terraform state, or inventories containing real host addresses.
+
+---
+
 ## 🔒 Out of Scope (MVP)
 
-Payments · Real delivery tracking · Maps / GPS · Notifications · Multi-region · Reviews & ratings · Image upload · Multi-shop cart · Admin panel · DevOps (Terraform, Ansible, Puppet, Nagios, Docker, CI/CD — handled separately)
+Payments · Real delivery tracking · Maps / GPS · Notifications · Multi-region · Reviews & ratings · Image upload · Multi-shop cart · Admin panel · Production DevOps (Docker, CI/CD, and production hardening)
 
 ---
 
@@ -260,4 +282,4 @@ Payments · Real delivery tracking · Maps / GPS · Notifications · Multi-regio
 
 ## 📄 License
 
-This is a class project. Not licensed for production use.
+This is a personal project. Not licensed for production use.

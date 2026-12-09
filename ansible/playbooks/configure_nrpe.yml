@@ -1,0 +1,17 @@
+---
+- name: Configure NRPE agents
+  hosts: app:db
+  become: yes
+
+  tasks:
+    - name: Allow Nagios monitor to connect
+      ansible.builtin.lineinfile:
+        path: /etc/nagios/nrpe.cfg
+        regexp: '^allowed_hosts='
+        line: 'allowed_hosts=127.0.0.1,10.0.1.12'
+
+    - name: Restart NRPE
+      ansible.builtin.service:
+        name: nagios-nrpe-server
+        state: restarted
+        enabled: yes

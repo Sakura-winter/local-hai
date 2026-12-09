@@ -1,0 +1,7 @@
+---
+- name: Install Nagios monitoring server
+  hosts: monitor
+  become: yes
+
+  roles:
+    - nagios

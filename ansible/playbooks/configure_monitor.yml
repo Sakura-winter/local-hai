@@ -1,0 +1,7 @@
+---
+- name: Configure Monitor Server
+  hosts: monitor
+  become: yes
+
+  roles:
+    - monitor

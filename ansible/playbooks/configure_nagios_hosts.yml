@@ -1,0 +1,49 @@
+---
+- name: Configure Nagios to monitor App and DB
+  hosts: monitor
+  become: yes
+
+  tasks:
+    - name: Create remote host configuration
+      ansible.builtin.copy:
+        dest: /etc/nagios4/conf.d/localhai.cfg
+        content: |
+          define host {
+              host_name               localhai-app
+              alias                   LocalHai Application Server
+              address                 10.0.1.10
+              check_command           check-host-alive
+              max_check_attempts     5
+              check_interval          5
+              retry_interval          1
+              check_period            24x7
+              notification_interval   30
+              notification_period     24x7
+              notification_options    d,u,r
+              notifications_enabled   0
+          }
+
+          define host {
+              host_name               localhai-db
+              alias                   LocalHai Database Server
+              address                 10.0.1.11
+              check_command           check-host-alive
+              max_check_attempts     5
+              check_interval          5
+              retry_interval          1
+              check_period            24x7
+              notification_interval   30
+              notification_period     24x7
+              notification_options    d,u,r
+              notifications_enabled   0
+          }
+
+    - name: Validate Nagios configuration
+      ansible.builtin.command:
+        cmd: nagios4 -v /etc/nagios4/nagios.cfg
+      changed_when: false
+
+    - name: Restart Nagios
+      ansible.builtin.service:
+        name: nagios4
+        state: restarted

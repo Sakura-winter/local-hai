@@ -1,0 +1,17 @@
+---
+- name: Update apt package index
+  ansible.builtin.apt:
+    update_cache: yes
+
+- name: Install monitoring utilities
+  ansible.builtin.apt:
+    name:
+      - monitoring-plugins
+      - nagios-nrpe-server
+    state: present
+
+- name: Ensure NRPE service is running
+  ansible.builtin.service:
+    name: nagios-nrpe-server
+    state: started
+    enabled: yes
